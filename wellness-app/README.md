@@ -15,8 +15,10 @@ Aplicación personal para el seguimiento del bienestar holístico, cubriendo sei
 
 - **Hoy** — check-in diario: ánimo, energía, sueño, ejercicio, meditación, agua, conexión social, aprendizaje, gratitud y diario personal. Racha de días y equilibrio del día.
 - **Hábitos** — hábitos personalizados por dimensión, con racha 🔥 al completarlos cada día.
-- **Metas** — objetivos semanales (ej. "meditar 60 min esta semana", "completar un hábito 4 días") con progreso calculado automáticamente desde tus check-ins y hábitos.
+- **Metas** — objetivos semanales (hábitos, ejercicio, meditación, check-ins, sueño, agua, gratitud, conexión social, aprendizaje) con progreso calculado automáticamente desde tus check-ins y hábitos.
 - **Progreso** — barras de equilibrio holístico, gráficas de ánimo/energía y sueño (7/30/90 días), e **insights automáticos**: patrones detectados en tus datos ("los días que meditas tu ánimo es mejor", tu mejor día de la semana, tendencia vs la semana pasada…).
+- **Resumen mensual** — reporte del mes (días registrados, promedios, totales, mejor racha, hábito más constante, revisiones semanales) listo para **imprimir o guardar como PDF** 🖨️.
+- **Recordatorio diario** 🔔 — elige una hora y, si aún no has hecho tu check-in, la app te lo recuerda con un aviso (y notificación del sistema si das permiso; funciona mientras la app esté abierta o instalada).
 - **Diario** — historial de registros y **revisión semanal guiada**: preguntas de reflexión (logro, desafío, gratitud, mejora) con calificación de la semana.
 - **Tema claro/oscuro** y **exportar/importar respaldo** en JSON.
 - **PWA**: instalable en el celular con modo offline (al servirse desde una URL, ver abajo).

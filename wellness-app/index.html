@@ -94,7 +94,7 @@
   .field label { display: flex; justify-content: space-between; font-size: .88rem; margin-bottom: 6px; }
   .field label b { color: var(--accent); font-variant-numeric: tabular-nums; }
   input[type=range] { width: 100%; accent-color: var(--accent); }
-  textarea, input[type=text], input[type=date], select {
+  textarea, input[type=text], input[type=date], input[type=time], input[type=month], select {
     width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
     background: var(--bg); color: var(--text); font-family: inherit; font-size: .92rem;
   }
@@ -194,6 +194,30 @@
   }
   .saved-toast.show { transform: translateX(-50%) translateY(0); }
   @media (max-width: 480px) { .stat-row { grid-template-columns: repeat(3, 1fr); } }
+
+  .banner {
+    background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius);
+    padding: 12px 16px; margin-bottom: 16px; font-size: .9rem; display: none;
+  }
+  .banner.show { display: block; }
+
+  #monthReport { margin-top: 14px; }
+  #monthReport h3 { font-size: 1.05rem; margin-bottom: 4px; }
+  #monthReport .rep-sub { color: var(--muted); font-size: .82rem; margin-bottom: 12px; }
+  #monthReport .rep-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  #monthReport .rep-stat { background: var(--bg); border-radius: 10px; padding: 10px; text-align: center; }
+  #monthReport .rep-stat .num { font-weight: 700; font-size: 1.1rem; color: var(--accent); }
+  #monthReport .rep-stat .lbl { font-size: .68rem; color: var(--muted); }
+  #monthReport .rep-line { font-size: .88rem; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  #monthReport .rep-line:last-child { border-bottom: none; }
+
+  @media print {
+    body * { visibility: hidden; }
+    #monthReport, #monthReport * { visibility: visible; }
+    #monthReport { position: absolute; top: 0; left: 0; width: 100%; padding: 20px; }
+    header, nav.tabs { display: none; }
+    body { padding-bottom: 0; }
+  }
 </style>
 </head>
 <body>
@@ -202,6 +226,7 @@
   <h1>Holos <span>·</span> <small class="muted" style="font-weight:400">bienestar integral</small></h1>
   <div class="header-btns">
     <button class="icon-btn" id="themeBtn" title="Cambiar tema">🌙</button>
+    <button class="icon-btn" id="remindBtn" title="Recordatorio diario">🔔</button>
     <button class="icon-btn" id="exportBtn" title="Exportar / importar datos">⇅</button>
   </div>
 </header>
@@ -209,6 +234,7 @@
 <main>
   <!-- ============ HOY ============ -->
   <section class="view active" id="view-hoy">
+    <div class="banner" id="remBanner">🌿 Aún no registras tu día. Un minuto para ti 💚</div>
     <div class="greeting">
       <div id="greetName" style="font-size:1.1rem;font-weight:600"></div>
       <div class="phrase" id="dailyPhrase"></div>
@@ -326,6 +352,10 @@
           <option value="meditacion">🧘 Minutos de meditación en la semana</option>
           <option value="checkins">🌿 Días con check-in</option>
           <option value="sueno">😴 Días con 7+ horas de sueño</option>
+          <option value="agua">💧 Vasos de agua en la semana</option>
+          <option value="gratitud">🙏 Días con gratitud escrita</option>
+          <option value="social">🤝 Días con conexión social</option>
+          <option value="aprendizaje">📚 Días de aprendizaje</option>
         </select>
       </div>
       <div class="field" id="goalHabitField">
@@ -373,6 +403,13 @@
     <div class="card">
       <h2>💡 Insights</h2>
       <div id="insightList"></div>
+    </div>
+    <div class="card">
+      <h2>🗓️ Resumen mensual</h2>
+      <div class="field"><input type="month" id="repMonth"></div>
+      <button class="btn secondary" id="genReport">Generar resumen</button>
+      <div id="monthReport" style="display:none"></div>
+      <button class="btn" id="printReport" style="display:none;margin-top:12px">🖨️ Imprimir / guardar PDF</button>
     </div>
   </section>
 
@@ -437,6 +474,23 @@
     <button class="btn secondary" id="closeDlg">Cerrar</button>
   </div>
   <input type="file" id="importFile" accept=".json" style="display:none">
+</dialog>
+
+<dialog id="remindDlg">
+  <h3>🔔 Recordatorio diario</h3>
+  <p class="muted" style="margin-bottom:12px">Si a la hora elegida aún no has guardado tu check-in, te lo recordamos con una notificación (funciona mientras la app esté abierta o instalada en este dispositivo).</p>
+  <div class="field">
+    <label>Recordatorio</label>
+    <select id="remEnabled"><option value="0">Desactivado</option><option value="1">Activado</option></select>
+  </div>
+  <div class="field">
+    <label>Hora</label>
+    <input type="time" id="remTime" value="20:00">
+  </div>
+  <div class="dlg-btns">
+    <button class="btn" id="saveRemind">Guardar</button>
+    <button class="btn secondary" id="closeRemind">Cerrar</button>
+  </div>
 </dialog>
 
 <div class="saved-toast" id="toast">Guardado ✓</div>
@@ -582,7 +636,7 @@ document.getElementById("saveDay").onclick = () => {
   d.gratitud = document.getElementById("fGratitud").value.trim();
   d.nota = document.getElementById("fNota").value.trim();
   d.savedAt = new Date().toISOString();
-  save(); renderStats(); toast("Día guardado ✓");
+  save(); renderStats(); updateBanner(); toast("Día guardado ✓");
 };
 
 function toast(msg) {
@@ -840,6 +894,13 @@ const GOAL_TYPES = {
   checkins:   { label: "Días con check-in", unit: "días", max: 7, def: 5, step: 1, calc: () => weekCount(d => !!d.savedAt) },
   sueno:      { label: "Días con 7+ h de sueño", unit: "días", max: 7, def: 5, step: 1,
                 calc: () => weekCount(d => d.savedAt && d.sueno >= 7) },
+  agua:       { label: "Vasos de agua", unit: "vasos", max: 80, def: 40, step: 5, calc: () => weekSum("agua") },
+  gratitud:   { label: "Días con gratitud", unit: "días", max: 7, def: 5, step: 1,
+                calc: () => weekCount(d => d.savedAt && !!d.gratitud) },
+  social:     { label: "Días con conexión social", unit: "días", max: 7, def: 4, step: 1,
+                calc: () => weekCount(d => d.savedAt && d.social > 0) },
+  aprendizaje:{ label: "Días de aprendizaje", unit: "días", max: 7, def: 4, step: 1,
+                calc: () => weekCount(d => d.savedAt && d.aprendizaje > 0) },
 };
 const goalTypeSel = document.getElementById("goalType");
 const goalTargetEl = document.getElementById("goalTarget");
@@ -1085,9 +1146,137 @@ document.getElementById("importFile").onchange = e => {
   e.target.value = "";
 };
 
+/* ---------- Recordatorio diario ---------- */
+const remDlg = document.getElementById("remindDlg");
+document.getElementById("remindBtn").onclick = () => {
+  const r = data.reminder || {};
+  document.getElementById("remEnabled").value = r.enabled ? "1" : "0";
+  document.getElementById("remTime").value = r.time || "20:00";
+  remDlg.showModal();
+};
+document.getElementById("closeRemind").onclick = () => remDlg.close();
+document.getElementById("saveRemind").onclick = () => {
+  const enabled = document.getElementById("remEnabled").value === "1";
+  data.reminder = {
+    enabled,
+    time: document.getElementById("remTime").value || "20:00",
+    lastFired: (data.reminder && data.reminder.lastFired) || null,
+  };
+  save();
+  if (enabled && "Notification" in window && Notification.permission === "default") {
+    Notification.requestPermission();
+  }
+  remDlg.close();
+  toast(enabled ? "Recordatorio activado 🔔" : "Recordatorio desactivado");
+  updateBanner();
+};
+function reminderDue() {
+  const r = data.reminder;
+  if (!r || !r.enabled) return false;
+  const today = data.days[todayKey()];
+  if (today && today.savedAt) return false;
+  const [hh, mm] = (r.time || "20:00").split(":").map(Number);
+  const now = new Date();
+  return now.getHours() > hh || (now.getHours() === hh && now.getMinutes() >= mm);
+}
+function updateBanner() {
+  document.getElementById("remBanner").classList.toggle("show", reminderDue());
+}
+function checkReminder() {
+  updateBanner();
+  if (!reminderDue()) return;
+  if (data.reminder.lastFired === todayKey()) return;
+  data.reminder.lastFired = todayKey();
+  save();
+  if ("Notification" in window && Notification.permission === "granted") {
+    try { new Notification("Holos 🌿", { body: "Aún no registras tu día. Un minuto para ti 💚", icon: "icon-192.png" }); } catch (e) {}
+  }
+  toast("🌿 Recuerda tu check-in de hoy");
+}
+setInterval(checkReminder, 30000);
+
+/* ---------- Resumen mensual ---------- */
+document.getElementById("repMonth").value = todayKey().slice(0, 7);
+document.getElementById("printReport").onclick = () => window.print();
+document.getElementById("genReport").onclick = () => {
+  const ym = document.getElementById("repMonth").value;
+  if (!ym) return;
+  const rep = document.getElementById("monthReport");
+  const monthName = new Date(ym + "-15T12:00:00").toLocaleDateString("es", { month: "long", year: "numeric" });
+  const keys = Object.keys(data.days).filter(k => k.startsWith(ym) && data.days[k].savedAt).sort();
+  const allKeys = Object.keys(data.days).filter(k => k.startsWith(ym)).sort();
+  rep.style.display = "block";
+  if (!keys.length && !allKeys.some(k => data.days[k].habits && data.days[k].habits.length)) {
+    rep.innerHTML = `<h3>Resumen de ${monthName}</h3><p class="muted">Sin registros en este mes.</p>`;
+    document.getElementById("printReport").style.display = "none";
+    return;
+  }
+  const days = keys.map(k => data.days[k]);
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const moodAvg = avg(days.filter(d => d.mood).map(d => d.mood));
+  const suenoAvg = avg(days.map(d => d.sueno || 0));
+  const ejercicioTotal = days.reduce((a, d) => a + (d.ejercicio || 0), 0);
+  const meditacionTotal = days.reduce((a, d) => a + (d.meditacion || 0), 0);
+  const gratitudDias = days.filter(d => d.gratitud).length;
+
+  let bestRun = 0, run = 0, prev = null;
+  for (const k of keys) {
+    run = (prev && new Date(k) - new Date(prev) === 86400000) ? run + 1 : 1;
+    bestRun = Math.max(bestRun, run);
+    prev = k;
+  }
+
+  let topHabit = "";
+  if (data.habits.length) {
+    const counts = data.habits.map(h => ({
+      h, n: allKeys.filter(k => data.days[k].habits && data.days[k].habits.includes(h.id)).length,
+    })).sort((a, b) => b.n - a.n);
+    if (counts[0].n > 0) topHabit = `${DIMS[counts[0].h.dim].emoji} ${esc(counts[0].h.name)} (${counts[0].n} días)`;
+  }
+
+  const totals = {}, counts = {};
+  for (const dim of Object.keys(DIMS)) { totals[dim] = 0; counts[dim] = 0; }
+  for (const k of allKeys) {
+    const sc = dayDimScores(k);
+    if (!sc) continue;
+    for (const dim of Object.keys(DIMS)) {
+      if (sc[dim] != null) { totals[dim] += sc[dim]; counts[dim]++; }
+    }
+  }
+  const dimHTML = Object.entries(DIMS).map(([dim, meta]) => {
+    const pct = counts[dim] ? Math.round(totals[dim] / counts[dim] * 100) : 0;
+    return `<div class="dim-bar">
+      <div class="top"><span>${meta.emoji} ${meta.label}</span><b>${counts[dim] ? pct + "%" : "—"}</b></div>
+      <div class="track"><div class="fill" style="width:${pct}%;background:${meta.color}"></div></div></div>`;
+  }).join("");
+
+  const monthReviews = Object.keys(data.reviews).filter(k => k.startsWith(ym)).sort();
+  const reviewsHTML = monthReviews.map(k =>
+    `<div class="rep-line">🪞 Semana ${weekRangeLabel(k)}: ${stars(data.reviews[k].rating || 0)}${data.reviews[k].logro ? " — " + esc(data.reviews[k].logro) : ""}</div>`
+  ).join("");
+
+  rep.innerHTML = `
+    <h3>Resumen de ${monthName}</h3>
+    <div class="rep-sub">Generado con Holos 🌿</div>
+    <div class="rep-grid">
+      <div class="rep-stat"><div class="num">${keys.length}</div><div class="lbl">días con check-in</div></div>
+      <div class="rep-stat"><div class="num">${moodAvg ? moodAvg.toFixed(1) : "—"}</div><div class="lbl">ánimo promedio</div></div>
+      <div class="rep-stat"><div class="num">${suenoAvg ? suenoAvg.toFixed(1) + " h" : "—"}</div><div class="lbl">sueño promedio</div></div>
+      <div class="rep-stat"><div class="num">${ejercicioTotal}</div><div class="lbl">min de ejercicio</div></div>
+      <div class="rep-stat"><div class="num">${meditacionTotal}</div><div class="lbl">min de meditación</div></div>
+      <div class="rep-stat"><div class="num">${bestRun}</div><div class="lbl">mejor racha (días)</div></div>
+    </div>
+    ${dimHTML}
+    ${gratitudDias ? `<div class="rep-line">🙏 Escribiste gratitudes <b>${gratitudDias} días</b>.</div>` : ""}
+    ${topHabit ? `<div class="rep-line">🏅 Hábito más constante: <b>${topHabit}</b>.</div>` : ""}
+    ${reviewsHTML}`;
+  document.getElementById("printReport").style.display = "block";
+};
+
 /* ---------- Init ---------- */
 renderHabits();
 renderStats();
+checkReminder();
 document.getElementById("rRating").dispatchEvent(new Event("input"));
 
 /* ---------- PWA (solo cuando se sirve por http/https, ej. GitHub Pages) ---------- */
