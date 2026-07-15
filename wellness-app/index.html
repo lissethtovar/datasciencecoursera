@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Holos — Bienestar Integral</title>
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --card: #ffffff;
+    --text: #2b2b33;
+    --muted: #7a7a85;
+    --border: #e6e2d8;
+    --accent: #5b8a72;
+    --accent-soft: #e3efe8;
+    --fisica: #d97757;
+    --mental: #5b8a9a;
+    --emocional: #c96f8f;
+    --espiritual: #8a7bb5;
+    --social: #d9a441;
+    --intelectual: #5b8a72;
+    --shadow: 0 2px 12px rgba(40,40,50,.06);
+    --radius: 14px;
+  }
+  [data-theme="dark"] {
+    --bg: #1b1b21;
+    --card: #26262e;
+    --text: #ececf0;
+    --muted: #9a9aa5;
+    --border: #38383f;
+    --accent: #7fb598;
+    --accent-soft: #2c3a33;
+    --shadow: 0 2px 12px rgba(0,0,0,.25);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+    line-height: 1.5; min-height: 100vh; padding-bottom: 90px;
+  }
+  header {
+    padding: 20px 16px 12px; max-width: 720px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  header h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -.02em; }
+  header h1 span { color: var(--accent); }
+  .header-btns { display: flex; gap: 8px; }
+  .icon-btn {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    width: 38px; height: 38px; font-size: 1.05rem; cursor: pointer; color: var(--text);
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 18px; margin-bottom: 16px;
+  }
+  .card h2 { font-size: 1.02rem; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .card h2 small { font-weight: 400; color: var(--muted); font-size: .8rem; margin-left: auto; }
+  .muted { color: var(--muted); font-size: .85rem; }
+
+  /* Tabs */
+  nav.tabs {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--card); border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around; padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+    z-index: 20;
+  }
+  nav.tabs button {
+    background: none; border: none; color: var(--muted); cursor: pointer;
+    font-size: .72rem; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 4px 10px; border-radius: 10px; font-family: inherit;
+  }
+  nav.tabs button .ico { font-size: 1.25rem; }
+  nav.tabs button.active { color: var(--accent); background: var(--accent-soft); }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Mood */
+  .mood-row { display: flex; justify-content: space-between; gap: 6px; }
+  .mood-row button {
+    flex: 1; font-size: 1.6rem; padding: 10px 0; background: var(--bg);
+    border: 2px solid transparent; border-radius: 12px; cursor: pointer;
+    transition: transform .1s;
+  }
+  .mood-row button.sel { border-color: var(--accent); background: var(--accent-soft); transform: scale(1.08); }
+
+  /* Sliders & inputs */
+  .field { margin-bottom: 14px; }
+  .field label { display: flex; justify-content: space-between; font-size: .88rem; margin-bottom: 6px; }
+  .field label b { color: var(--accent); font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  textarea, input[type=text], input[type=date], select {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg); color: var(--text); font-family: inherit; font-size: .92rem;
+  }
+  textarea { resize: vertical; min-height: 64px; }
+  .btn {
+    display: block; width: 100%; padding: 13px; border: none; border-radius: 12px;
+    background: var(--accent); color: #fff; font-size: 1rem; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+  }
+  .btn.secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); font-weight: 500; }
+  .btn:active { opacity: .85; }
+
+  /* Habits */
+  .habit {
+    display: flex; align-items: center; gap: 12px; padding: 10px 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .habit:last-child { border-bottom: none; }
+  .habit .check {
+    width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border);
+    background: none; cursor: pointer; font-size: .95rem; flex-shrink: 0; color: transparent;
+  }
+  .habit.done .check { background: var(--hcolor, var(--accent)); border-color: var(--hcolor, var(--accent)); color: #fff; }
+  .habit .info { flex: 1; min-width: 0; }
+  .habit .name { font-size: .95rem; }
+  .habit.done .name { opacity: .65; }
+  .habit .dim-tag { font-size: .7rem; color: var(--muted); }
+  .habit .streak { font-size: .8rem; color: var(--muted); white-space: nowrap; }
+  .habit .del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1rem; padding: 4px; }
+
+  /* Dimension bars */
+  .dim-bar { margin-bottom: 12px; }
+  .dim-bar .top { display: flex; justify-content: space-between; font-size: .85rem; margin-bottom: 4px; }
+  .dim-bar .track { height: 10px; background: var(--bg); border-radius: 6px; overflow: hidden; }
+  .dim-bar .fill { height: 100%; border-radius: 6px; transition: width .5s ease; }
+
+  /* Chart */
+  .chart-wrap { overflow-x: auto; }
+  svg.chart { width: 100%; height: 160px; display: block; }
+  .chart-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); margin-top: 8px; }
+  .chart-legend span::before { content: "●"; margin-right: 4px; }
+
+  /* History */
+  .day-entry { padding: 12px 4px; border-bottom: 1px solid var(--border); }
+  .day-entry:last-child { border-bottom: none; }
+  .day-entry .d-head { display: flex; justify-content: space-between; align-items: center; }
+  .day-entry .d-date { font-weight: 600; font-size: .9rem; }
+  .day-entry .d-mood { font-size: 1.3rem; }
+  .day-entry .d-stats { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+  .day-entry .d-note { font-size: .85rem; margin-top: 6px; font-style: italic; }
+  .day-entry .d-grat { font-size: .82rem; margin-top: 4px; color: var(--accent); }
+
+  .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .pill {
+    padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); cursor: pointer; font-size: .82rem; font-family: inherit;
+  }
+  .pill.sel { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .stat {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px; text-align: center;
+  }
+  .stat .num { font-size: 1.4rem; font-weight: 700; color: var(--accent); }
+  .stat .lbl { font-size: .72rem; color: var(--muted); }
+
+  .greeting { margin: 4px 0 16px; }
+  .greeting .phrase { font-size: .88rem; color: var(--muted); font-style: italic; }
+
+  dialog {
+    border: none; border-radius: var(--radius); padding: 20px; max-width: 380px; width: 92%;
+    background: var(--card); color: var(--text); box-shadow: 0 8px 40px rgba(0,0,0,.25);
+  }
+  dialog::backdrop { background: rgba(0,0,0,.4); }
+  dialog h3 { margin-bottom: 14px; font-size: 1.05rem; }
+  .dlg-btns { display: flex; gap: 10px; margin-top: 16px; }
+  .dlg-btns .btn { padding: 10px; }
+
+  .saved-toast {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-80px);
+    background: var(--accent); color: #fff; padding: 10px 22px; border-radius: 24px;
+    font-size: .9rem; transition: transform .3s ease; z-index: 50; box-shadow: var(--shadow);
+  }
+  .saved-toast.show { transform: translateX(-50%) translateY(0); }
+  @media (max-width: 480px) { .stat-row { grid-template-columns: repeat(3, 1fr); } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Holos <span>·</span> <small class="muted" style="font-weight:400">bienestar integral</small></h1>
+  <div class="header-btns">
+    <button class="icon-btn" id="themeBtn" title="Cambiar tema">🌙</button>
+    <button class="icon-btn" id="exportBtn" title="Exportar / importar datos">⇅</button>
+  </div>
+</header>
+
+<main>
+  <!-- ============ HOY ============ -->
+  <section class="view active" id="view-hoy">
+    <div class="greeting">
+      <div id="greetName" style="font-size:1.1rem;font-weight:600"></div>
+      <div class="phrase" id="dailyPhrase"></div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat"><div class="num" id="stRacha">0</div><div class="lbl">días seguidos</div></div>
+      <div class="stat"><div class="num" id="stHabitos">0/0</div><div class="lbl">hábitos hoy</div></div>
+      <div class="stat"><div class="num" id="stEquilibrio">—</div><div class="lbl">equilibrio hoy</div></div>
+    </div>
+
+    <div class="card">
+      <h2>✨ ¿Cómo te sientes hoy?</h2>
+      <div class="mood-row" id="moodRow">
+        <button data-v="1">😞</button>
+        <button data-v="2">😕</button>
+        <button data-v="3">😐</button>
+        <button data-v="4">🙂</button>
+        <button data-v="5">😄</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🌿 Check-in diario <small id="checkinDate"></small></h2>
+      <div class="field">
+        <label>⚡ Energía <b id="vEnergia">3</b></label>
+        <input type="range" min="1" max="5" value="3" id="fEnergia">
+      </div>
+      <div class="field">
+        <label>😴 Horas de sueño <b id="vSueno">7 h</b></label>
+        <input type="range" min="0" max="12" step="0.5" value="7" id="fSueno">
+      </div>
+      <div class="field">
+        <label>🏃 Ejercicio <b id="vEjercicio">0 min</b></label>
+        <input type="range" min="0" max="120" step="5" value="0" id="fEjercicio">
+      </div>
+      <div class="field">
+        <label>🧘 Meditación / pausa consciente <b id="vMeditacion">0 min</b></label>
+        <input type="range" min="0" max="60" step="5" value="0" id="fMeditacion">
+      </div>
+      <div class="field">
+        <label>💧 Vasos de agua <b id="vAgua">0</b></label>
+        <input type="range" min="0" max="12" value="0" id="fAgua">
+      </div>
+      <div class="field">
+        <label>👥 Conexión social (llamada, encuentro, mensaje significativo)</label>
+        <select id="fSocial">
+          <option value="0">Hoy no</option>
+          <option value="1">Breve pero valiosa</option>
+          <option value="2">Sí, de calidad</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>📚 Aprendí algo nuevo</label>
+        <select id="fAprendizaje">
+          <option value="0">Hoy no</option>
+          <option value="1">Algo pequeño</option>
+          <option value="2">Sí, dediqué tiempo a aprender</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>🙏 Tres cosas por las que agradezco</label>
+        <textarea id="fGratitud" placeholder="1. …&#10;2. …&#10;3. …"></textarea>
+      </div>
+      <div class="field">
+        <label>📓 Diario — ¿qué quieres recordar de hoy?</label>
+        <textarea id="fNota" placeholder="Escribe libremente…"></textarea>
+      </div>
+      <button class="btn" id="saveDay">Guardar mi día</button>
+    </div>
+
+    <div class="card">
+      <h2>✅ Hábitos de hoy</h2>
+      <div id="habitList"></div>
+      <p class="muted" id="habitEmpty" style="display:none;padding:8px 0">Aún no tienes hábitos. Créalos en la pestaña <b>Hábitos</b>.</p>
+    </div>
+  </section>
+
+  <!-- ============ HÁBITOS ============ -->
+  <section class="view" id="view-habitos">
+    <div class="card">
+      <h2>➕ Nuevo hábito</h2>
+      <div class="field">
+        <input type="text" id="newHabitName" placeholder="Ej: Caminar 30 min, leer 10 páginas…" maxlength="60">
+      </div>
+      <div class="field">
+        <label>Dimensión de bienestar</label>
+        <select id="newHabitDim">
+          <option value="fisica">🫀 Física</option>
+          <option value="mental">🧠 Mental</option>
+          <option value="emocional">💗 Emocional</option>
+          <option value="espiritual">🕊️ Espiritual</option>
+          <option value="social">🤝 Social</option>
+          <option value="intelectual">📚 Intelectual</option>
+        </select>
+      </div>
+      <button class="btn" id="addHabit">Agregar hábito</button>
+    </div>
+    <div class="card">
+      <h2>📋 Mis hábitos</h2>
+      <div id="habitManageList"></div>
+      <p class="muted" id="habitManageEmpty" style="display:none;padding:8px 0">Tu lista está vacía. ¡Crea tu primer hábito arriba!</p>
+    </div>
+  </section>
+
+  <!-- ============ PROGRESO ============ -->
+  <section class="view" id="view-progreso">
+    <div class="pill-row">
+      <button class="pill sel" data-range="7">7 días</button>
+      <button class="pill" data-range="30">30 días</button>
+      <button class="pill" data-range="90">90 días</button>
+    </div>
+    <div class="card">
+      <h2>⚖️ Equilibrio holístico <small>promedio del período</small></h2>
+      <div id="dimBars"></div>
+      <p class="muted" style="margin-top:8px">Cada dimensión se calcula con tus check-ins y hábitos completados.</p>
+    </div>
+    <div class="card">
+      <h2>📈 Ánimo y energía</h2>
+      <div class="chart-wrap"><svg class="chart" id="moodChart" preserveAspectRatio="none"></svg></div>
+      <div class="chart-legend">
+        <span style="color:var(--emocional)">Ánimo</span>
+        <span style="color:var(--fisica)">Energía</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>😴 Sueño</h2>
+      <div class="chart-wrap"><svg class="chart" id="sleepChart" preserveAspectRatio="none"></svg></div>
+    </div>
+  </section>
+
+  <!-- ============ DIARIO ============ -->
+  <section class="view" id="view-diario">
+    <div class="card">
+      <h2>📖 Mi historial</h2>
+      <div id="historyList"></div>
+      <p class="muted" id="historyEmpty" style="display:none;padding:8px 0">Todavía no hay registros. Guarda tu primer check-in en la pestaña <b>Hoy</b>.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button class="active" data-view="hoy"><span class="ico">🌿</span>Hoy</button>
+  <button data-view="habitos"><span class="ico">✅</span>Hábitos</button>
+  <button data-view="progreso"><span class="ico">📈</span>Progreso</button>
+  <button data-view="diario"><span class="ico">📖</span>Diario</button>
+</nav>
+
+<dialog id="exportDlg">
+  <h3>⇅ Respaldo de datos</h3>
+  <p class="muted" style="margin-bottom:12px">Tus datos viven solo en este dispositivo. Exporta un respaldo o importa uno previo.</p>
+  <div class="dlg-btns">
+    <button class="btn" id="doExport">Exportar</button>
+    <button class="btn secondary" id="doImport">Importar</button>
+  </div>
+  <div class="dlg-btns">
+    <button class="btn secondary" id="closeDlg">Cerrar</button>
+  </div>
+  <input type="file" id="importFile" accept=".json" style="display:none">
+</dialog>
+
+<div class="saved-toast" id="toast">Guardado ✓</div>
+
+<script>
+"use strict";
+
+/* ---------- Datos ---------- */
+const KEY = "holos-data-v1";
+const DIMS = {
+  fisica:      { label: "Física",      emoji: "🫀", color: "var(--fisica)" },
+  mental:      { label: "Mental",      emoji: "🧠", color: "var(--mental)" },
+  emocional:   { label: "Emocional",   emoji: "💗", color: "var(--emocional)" },
+  espiritual:  { label: "Espiritual",  emoji: "🕊️", color: "var(--espiritual)" },
+  social:      { label: "Social",      emoji: "🤝", color: "var(--social)" },
+  intelectual: { label: "Intelectual", emoji: "📚", color: "var(--intelectual)" },
+};
+const FRASES = [
+  "Pequeños pasos diarios construyen grandes cambios.",
+  "Cuidarte no es egoísmo, es la base de todo lo demás.",
+  "Hoy es una nueva oportunidad para estar en equilibrio.",
+  "Lo que se registra, se transforma.",
+  "Respira. Estás exactamente donde necesitas estar.",
+  "La constancia vence al talento cuando el talento no es constante.",
+  "Agradece lo pequeño y lo pequeño crecerá.",
+  "Tu bienestar es un jardín: riégalo cada día.",
+  "No tienes que ser perfecta, solo presente.",
+  "Cada check-in es un acto de amor propio.",
+];
+
+let data = load();
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) { /* datos corruptos: se reinicia */ }
+  return { days: {}, habits: [], theme: null };
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(data)); }
+
+function todayKey(offset = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() - offset);
+  return d.toISOString().slice(0, 10);
+}
+function getDay(key) {
+  if (!data.days[key]) data.days[key] = { habits: [] };
+  return data.days[key];
+}
+
+/* ---------- Tema ---------- */
+const themeBtn = document.getElementById("themeBtn");
+function applyTheme() {
+  const t = data.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.documentElement.dataset.theme = t;
+  themeBtn.textContent = t === "dark" ? "☀️" : "🌙";
+}
+themeBtn.onclick = () => {
+  data.theme = (document.documentElement.dataset.theme === "dark") ? "light" : "dark";
+  save(); applyTheme();
+};
+applyTheme();
+
+/* ---------- Navegación ---------- */
+document.querySelectorAll("nav.tabs button").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("view-" + btn.dataset.view).classList.add("active");
+    if (btn.dataset.view === "progreso") renderProgress();
+    if (btn.dataset.view === "diario") renderHistory();
+    if (btn.dataset.view === "habitos") renderHabitManage();
+  };
+});
+
+/* ---------- Saludo ---------- */
+(function greet() {
+  const h = new Date().getHours();
+  const s = h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches";
+  document.getElementById("greetName").textContent = s + " 🌱";
+  const dayNum = Math.floor(Date.now() / 86400000);
+  document.getElementById("dailyPhrase").textContent = "“" + FRASES[dayNum % FRASES.length] + "”";
+  document.getElementById("checkinDate").textContent =
+    new Date().toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long" });
+})();
+
+/* ---------- Check-in ---------- */
+const sliders = [
+  ["fEnergia", "vEnergia", v => v],
+  ["fSueno", "vSueno", v => v + " h"],
+  ["fEjercicio", "vEjercicio", v => v + " min"],
+  ["fMeditacion", "vMeditacion", v => v + " min"],
+  ["fAgua", "vAgua", v => v],
+];
+sliders.forEach(([id, out, fmt]) => {
+  const el = document.getElementById(id);
+  el.oninput = () => document.getElementById(out).textContent = fmt(el.value);
+});
+
+let selectedMood = null;
+document.querySelectorAll("#moodRow button").forEach(b => {
+  b.onclick = () => {
+    selectedMood = +b.dataset.v;
+    document.querySelectorAll("#moodRow button").forEach(x => x.classList.toggle("sel", x === b));
+  };
+});
+
+function loadTodayIntoForm() {
+  const d = data.days[todayKey()];
+  if (!d) return;
+  if (d.mood) {
+    selectedMood = d.mood;
+    document.querySelectorAll("#moodRow button").forEach(x => x.classList.toggle("sel", +x.dataset.v === d.mood));
+  }
+  const map = { energia: "fEnergia", sueno: "fSueno", ejercicio: "fEjercicio", meditacion: "fMeditacion", agua: "fAgua" };
+  for (const [k, id] of Object.entries(map)) {
+    if (d[k] != null) {
+      const el = document.getElementById(id);
+      el.value = d[k]; el.dispatchEvent(new Event("input"));
+    }
+  }
+  if (d.social != null) document.getElementById("fSocial").value = d.social;
+  if (d.aprendizaje != null) document.getElementById("fAprendizaje").value = d.aprendizaje;
+  if (d.gratitud) document.getElementById("fGratitud").value = d.gratitud;
+  if (d.nota) document.getElementById("fNota").value = d.nota;
+}
+loadTodayIntoForm();
+
+document.getElementById("saveDay").onclick = () => {
+  const d = getDay(todayKey());
+  d.mood = selectedMood;
+  d.energia = +document.getElementById("fEnergia").value;
+  d.sueno = +document.getElementById("fSueno").value;
+  d.ejercicio = +document.getElementById("fEjercicio").value;
+  d.meditacion = +document.getElementById("fMeditacion").value;
+  d.agua = +document.getElementById("fAgua").value;
+  d.social = +document.getElementById("fSocial").value;
+  d.aprendizaje = +document.getElementById("fAprendizaje").value;
+  d.gratitud = document.getElementById("fGratitud").value.trim();
+  d.nota = document.getElementById("fNota").value.trim();
+  d.savedAt = new Date().toISOString();
+  save(); renderStats(); toast("Día guardado ✓");
+};
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+/* ---------- Hábitos ---------- */
+function addHabit() {
+  const name = document.getElementById("newHabitName").value.trim();
+  if (!name) return;
+  data.habits.push({ id: Date.now().toString(36), name, dim: document.getElementById("newHabitDim").value });
+  document.getElementById("newHabitName").value = "";
+  save(); renderHabits(); renderHabitManage(); toast("Hábito creado ✓");
+}
+document.getElementById("addHabit").onclick = addHabit;
+document.getElementById("newHabitName").addEventListener("keydown", e => { if (e.key === "Enter") addHabit(); });
+
+function habitStreak(id) {
+  let streak = 0;
+  for (let i = 0; i < 365; i++) {
+    const day = data.days[todayKey(i)];
+    const done = day && day.habits && day.habits.includes(id);
+    if (done) streak++;
+    else if (i === 0) continue; // hoy aún puede completarse
+    else break;
+  }
+  return streak;
+}
+
+function renderHabits() {
+  const list = document.getElementById("habitList");
+  const today = getDay(todayKey());
+  list.innerHTML = "";
+  document.getElementById("habitEmpty").style.display = data.habits.length ? "none" : "block";
+  data.habits.forEach(h => {
+    const done = today.habits.includes(h.id);
+    const streak = habitStreak(h.id);
+    const div = document.createElement("div");
+    div.className = "habit" + (done ? " done" : "");
+    div.style.setProperty("--hcolor", DIMS[h.dim].color);
+    div.innerHTML = `
+      <button class="check">✓</button>
+      <div class="info">
+        <div class="name">${esc(h.name)}</div>
+        <div class="dim-tag">${DIMS[h.dim].emoji} ${DIMS[h.dim].label}</div>
+      </div>
+      <span class="streak">${streak > 0 ? "🔥 " + streak : ""}</span>`;
+    div.querySelector(".check").onclick = () => {
+      const t = getDay(todayKey());
+      const i = t.habits.indexOf(h.id);
+      if (i >= 0) t.habits.splice(i, 1); else t.habits.push(h.id);
+      save(); renderHabits(); renderStats();
+    };
+    list.appendChild(div);
+  });
+}
+
+function renderHabitManage() {
+  const list = document.getElementById("habitManageList");
+  list.innerHTML = "";
+  document.getElementById("habitManageEmpty").style.display = data.habits.length ? "none" : "block";
+  data.habits.forEach(h => {
+    const div = document.createElement("div");
+    div.className = "habit";
+    div.innerHTML = `
+      <div class="info">
+        <div class="name">${esc(h.name)}</div>
+        <div class="dim-tag">${DIMS[h.dim].emoji} ${DIMS[h.dim].label} · 🔥 racha: ${habitStreak(h.id)}</div>
+      </div>
+      <button class="del" title="Eliminar">🗑️</button>`;
+    div.querySelector(".del").onclick = () => {
+      if (confirm(`¿Eliminar el hábito "${h.name}"? Su historial de rachas se perderá.`)) {
+        data.habits = data.habits.filter(x => x.id !== h.id);
+        save(); renderHabits(); renderHabitManage();
+      }
+    };
+    list.appendChild(div);
+  });
+}
+
+function esc(s) {
+  return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/* ---------- Puntajes por dimensión ---------- */
+function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+function dayDimScores(key) {
+  const d = data.days[key];
+  if (!d || d.savedAt == null && !(d.habits && d.habits.length)) return null;
+  const habitBonus = dim => {
+    const dimHabits = data.habits.filter(h => h.dim === dim);
+    if (!dimHabits.length) return null;
+    const done = dimHabits.filter(h => d.habits && d.habits.includes(h.id)).length;
+    return done / dimHabits.length;
+  };
+  const mix = (base, dim) => {
+    const hb = habitBonus(dim);
+    if (base == null && hb == null) return null;
+    if (base == null) return hb;
+    if (hb == null) return base;
+    return base * 0.6 + hb * 0.4;
+  };
+  const fisicaBase = d.savedAt ? clamp01(
+    (clamp01((d.sueno || 0) / 8) + clamp01((d.ejercicio || 0) / 30) + clamp01((d.agua || 0) / 8) + clamp01((d.energia || 0) / 5)) / 4
+  ) : null;
+  return {
+    fisica: mix(fisicaBase, "fisica"),
+    mental: mix(d.savedAt ? clamp01((d.energia || 0) / 5 * 0.5 + (d.meditacion > 0 ? 0.5 : 0)) : null, "mental"),
+    emocional: mix(d.savedAt && d.mood ? clamp01(d.mood / 5) : null, "emocional"),
+    espiritual: mix(d.savedAt ? clamp01((d.gratitud ? 0.5 : 0) + (d.meditacion > 0 ? 0.5 : 0)) : null, "espiritual"),
+    social: mix(d.savedAt ? clamp01((d.social || 0) / 2) : null, "social"),
+    intelectual: mix(d.savedAt ? clamp01((d.aprendizaje || 0) / 2) : null, "intelectual"),
+  };
+}
+
+/* ---------- Stats de portada ---------- */
+function checkinStreak() {
+  let s = 0;
+  for (let i = 0; i < 365; i++) {
+    const d = data.days[todayKey(i)];
+    const active = d && (d.savedAt || (d.habits && d.habits.length));
+    if (active) s++;
+    else if (i === 0) continue;
+    else break;
+  }
+  return s;
+}
+function renderStats() {
+  document.getElementById("stRacha").textContent = checkinStreak();
+  const today = getDay(todayKey());
+  document.getElementById("stHabitos").textContent = `${today.habits.length}/${data.habits.length}`;
+  const sc = dayDimScores(todayKey());
+  if (sc) {
+    const vals = Object.values(sc).filter(v => v != null);
+    document.getElementById("stEquilibrio").textContent =
+      vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length * 100) + "%" : "—";
+  } else {
+    document.getElementById("stEquilibrio").textContent = "—";
+  }
+}
+
+/* ---------- Progreso ---------- */
+let range = 7;
+document.querySelectorAll(".pill[data-range]").forEach(p => {
+  p.onclick = () => {
+    document.querySelectorAll(".pill[data-range]").forEach(x => x.classList.remove("sel"));
+    p.classList.add("sel");
+    range = +p.dataset.range;
+    renderProgress();
+  };
+});
+
+function renderProgress() {
+  // Barras de dimensiones
+  const totals = {}, counts = {};
+  for (const dim of Object.keys(DIMS)) { totals[dim] = 0; counts[dim] = 0; }
+  for (let i = 0; i < range; i++) {
+    const sc = dayDimScores(todayKey(i));
+    if (!sc) continue;
+    for (const dim of Object.keys(DIMS)) {
+      if (sc[dim] != null) { totals[dim] += sc[dim]; counts[dim]++; }
+    }
+  }
+  const bars = document.getElementById("dimBars");
+  bars.innerHTML = "";
+  for (const [dim, meta] of Object.entries(DIMS)) {
+    const avg = counts[dim] ? totals[dim] / counts[dim] : 0;
+    const pct = Math.round(avg * 100);
+    bars.insertAdjacentHTML("beforeend", `
+      <div class="dim-bar">
+        <div class="top"><span>${meta.emoji} ${meta.label}</span><b>${counts[dim] ? pct + "%" : "sin datos"}</b></div>
+        <div class="track"><div class="fill" style="width:${pct}%;background:${meta.color}"></div></div>
+      </div>`);
+  }
+  // Gráficas
+  drawLines("moodChart", [
+    { get: d => d.mood, max: 5, color: "var(--emocional)" },
+    { get: d => d.energia, max: 5, color: "var(--fisica)" },
+  ]);
+  drawLines("sleepChart", [{ get: d => d.sueno, max: 12, color: "var(--mental)" }], 8 / 12);
+}
+
+function drawLines(svgId, series, guideline) {
+  const svg = document.getElementById(svgId);
+  const W = 600, H = 160, pad = 10;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = "";
+  if (guideline != null) {
+    const gy = H - pad - guideline * (H - 2 * pad);
+    svg.innerHTML += `<line x1="${pad}" y1="${gy}" x2="${W - pad}" y2="${gy}" stroke="var(--border)" stroke-dasharray="4 4"/>`;
+  }
+  const n = range;
+  series.forEach(s => {
+    let path = "", dots = "";
+    for (let i = 0; i < n; i++) {
+      const day = data.days[todayKey(n - 1 - i)];
+      const v = day && day.savedAt ? s.get(day) : null;
+      if (v == null) continue;
+      const x = pad + (n === 1 ? (W - 2 * pad) / 2 : i * (W - 2 * pad) / (n - 1));
+      const y = H - pad - clamp01(v / s.max) * (H - 2 * pad);
+      path += (path ? " L" : "M") + `${x.toFixed(1)} ${y.toFixed(1)}`;
+      dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="${s.color}"/>`;
+    }
+    if (path) svg.innerHTML += `<path d="${path}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linecap="round"/>` + dots;
+  });
+  if (!svg.innerHTML.includes("circle")) {
+    svg.innerHTML += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--muted)" font-size="14">Sin datos en este período</text>`;
+  }
+}
+
+/* ---------- Historial ---------- */
+function renderHistory() {
+  const list = document.getElementById("historyList");
+  list.innerHTML = "";
+  const keys = Object.keys(data.days)
+    .filter(k => data.days[k].savedAt || (data.days[k].habits && data.days[k].habits.length))
+    .sort().reverse().slice(0, 60);
+  document.getElementById("historyEmpty").style.display = keys.length ? "none" : "block";
+  const moods = ["", "😞", "😕", "😐", "🙂", "😄"];
+  keys.forEach(k => {
+    const d = data.days[k];
+    const fecha = new Date(k + "T12:00:00").toLocaleDateString("es", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    const stats = [];
+    if (d.savedAt) {
+      stats.push(`😴 ${d.sueno}h`, `🏃 ${d.ejercicio}min`, `🧘 ${d.meditacion}min`, `💧 ${d.agua}`);
+    }
+    if (d.habits && d.habits.length) stats.push(`✅ ${d.habits.length} hábitos`);
+    list.insertAdjacentHTML("beforeend", `
+      <div class="day-entry">
+        <div class="d-head">
+          <span class="d-date">${fecha}</span>
+          <span class="d-mood">${d.mood ? moods[d.mood] : ""}</span>
+        </div>
+        <div class="d-stats">${stats.join(" · ")}</div>
+        ${d.gratitud ? `<div class="d-grat">🙏 ${esc(d.gratitud).replace(/\n/g, " · ")}</div>` : ""}
+        ${d.nota ? `<div class="d-note">${esc(d.nota).replace(/\n/g, "<br>")}</div>` : ""}
+      </div>`);
+  });
+}
+
+/* ---------- Exportar / importar ---------- */
+const dlg = document.getElementById("exportDlg");
+document.getElementById("exportBtn").onclick = () => dlg.showModal();
+document.getElementById("closeDlg").onclick = () => dlg.close();
+document.getElementById("doExport").onclick = () => {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `holos-respaldo-${todayKey()}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+document.getElementById("doImport").onclick = () => document.getElementById("importFile").click();
+document.getElementById("importFile").onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const imported = JSON.parse(r.result);
+      if (!imported.days || !Array.isArray(imported.habits)) throw new Error("formato");
+      if (confirm("Esto reemplazará tus datos actuales por el respaldo. ¿Continuar?")) {
+        data = imported;
+        save(); location.reload();
+      }
+    } catch { alert("El archivo no es un respaldo válido de Holos."); }
+  };
+  r.readAsText(f);
+  e.target.value = "";
+};
+
+/* ---------- Init ---------- */
+renderHabits();
+renderStats();
+</script>
+</body>
+</html>
