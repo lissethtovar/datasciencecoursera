@@ -13,25 +13,30 @@ Aplicación personal para el seguimiento del bienestar holístico, cubriendo sei
 
 ## Funciones
 
-- **Check-in diario**: ánimo, energía, sueño, ejercicio, meditación, agua, conexión social, aprendizaje, gratitud y diario personal.
-- **Hábitos**: crea hábitos asociados a cada dimensión, márcalos cada día y mantén tu racha 🔥.
-- **Progreso**: barras de equilibrio holístico y gráficas de ánimo/energía y sueño (7, 30 o 90 días).
-- **Diario**: historial de todos tus registros.
+- **Hoy** — check-in diario: ánimo, energía, sueño, ejercicio, meditación, agua, conexión social, aprendizaje, gratitud y diario personal. Racha de días y equilibrio del día.
+- **Hábitos** — hábitos personalizados por dimensión, con racha 🔥 al completarlos cada día.
+- **Metas** — objetivos semanales (ej. "meditar 60 min esta semana", "completar un hábito 4 días") con progreso calculado automáticamente desde tus check-ins y hábitos.
+- **Progreso** — barras de equilibrio holístico, gráficas de ánimo/energía y sueño (7/30/90 días), e **insights automáticos**: patrones detectados en tus datos ("los días que meditas tu ánimo es mejor", tu mejor día de la semana, tendencia vs la semana pasada…).
+- **Diario** — historial de registros y **revisión semanal guiada**: preguntas de reflexión (logro, desafío, gratitud, mejora) con calificación de la semana.
 - **Tema claro/oscuro** y **exportar/importar respaldo** en JSON.
+- **PWA**: instalable en el celular con modo offline (al servirse desde una URL, ver abajo).
 
 ## Cómo usarla
 
-Es un solo archivo, sin instalación ni servidores:
+### Opción 1 — Archivo local (sin instalación)
 
-1. Descarga (o abre) `index.html` en cualquier navegador moderno (computadora o celular).
-2. ¡Listo! Tus datos se guardan **localmente en tu dispositivo** (localStorage del navegador). Nada sale a internet.
+1. Descarga la carpeta `wellness-app` y abre `index.html` en cualquier navegador moderno.
+2. ¡Listo! Tus datos se guardan **localmente en tu dispositivo** (localStorage). Nada sale a internet.
 
-> 💡 En el celular puedes abrir el archivo y usar "Agregar a pantalla de inicio" para tenerla como una app.
+### Opción 2 — En el celular como app (GitHub Pages)
 
-### Respaldo
+1. En GitHub: **Settings → Pages → Source: Deploy from a branch → Branch: `master` / (root) → Save** (después de hacer merge del PR).
+2. En unos minutos la app quedará en:
+   `https://<tu-usuario>.github.io/<repo>/wellness-app/`
+3. Ábrela en el celular y usa **"Agregar a pantalla de inicio"**: se instala como app con ícono propio y funciona sin conexión.
 
-Como los datos viven solo en tu navegador, usa el botón **⇅** (arriba a la derecha) para exportar un respaldo JSON de vez en cuando, o para importarlo en otro dispositivo.
+> ⚠️ Los datos viven en el navegador donde la uses; el archivo local y la versión web guardan datos por separado. Usa **⇅ exportar/importar** para moverlos entre dispositivos.
 
 ## Tecnología
 
-HTML + CSS + JavaScript puro en un solo archivo. Sin dependencias, sin build, sin cuentas.
+HTML + CSS + JavaScript puro. Sin dependencias, sin build, sin cuentas, sin servidores. El service worker (`sw.js`) da soporte offline cuando se sirve por HTTPS.

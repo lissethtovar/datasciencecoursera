@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#5b8a72">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>Holos — Bienestar Integral</title>
 <style>
   :root {
@@ -170,6 +174,19 @@
   .dlg-btns { display: flex; gap: 10px; margin-top: 16px; }
   .dlg-btns .btn { padding: 10px; }
 
+  .insight { padding: 9px 2px; border-bottom: 1px solid var(--border); font-size: .88rem; }
+  .insight:last-child { border-bottom: none; }
+  .goal { padding: 12px 2px; border-bottom: 1px solid var(--border); }
+  .goal:last-child { border-bottom: none; }
+  .goal .g-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .goal .g-name { font-size: .92rem; }
+  .goal .g-count { font-size: .82rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .goal .track { height: 10px; background: var(--bg); border-radius: 6px; overflow: hidden; margin-top: 6px; }
+  .goal .fill { height: 100%; border-radius: 6px; background: var(--accent); transition: width .5s ease; }
+  .goal.met .fill { background: var(--social); }
+  .review-item { padding: 10px 2px; border-bottom: 1px solid var(--border); font-size: .85rem; }
+  .review-item:last-child { border-bottom: none; }
+  .review-q { color: var(--muted); font-size: .78rem; margin-top: 6px; }
   .saved-toast {
     position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-80px);
     background: var(--accent); color: #fff; padding: 10px 22px; border-radius: 24px;
@@ -297,6 +314,38 @@
     </div>
   </section>
 
+  <!-- ============ METAS ============ -->
+  <section class="view" id="view-metas">
+    <div class="card">
+      <h2>🎯 Nueva meta semanal</h2>
+      <div class="field">
+        <label>Tipo de meta</label>
+        <select id="goalType">
+          <option value="habit">✅ Completar un hábito N días</option>
+          <option value="ejercicio">🏃 Minutos de ejercicio en la semana</option>
+          <option value="meditacion">🧘 Minutos de meditación en la semana</option>
+          <option value="checkins">🌿 Días con check-in</option>
+          <option value="sueno">😴 Días con 7+ horas de sueño</option>
+        </select>
+      </div>
+      <div class="field" id="goalHabitField">
+        <label>Hábito</label>
+        <select id="goalHabit"></select>
+        <p class="muted" id="goalHabitHint" style="display:none;margin-top:6px">Primero crea un hábito en la pestaña <b>Hábitos</b>.</p>
+      </div>
+      <div class="field">
+        <label>Objetivo semanal <b id="vGoalTarget"></b></label>
+        <input type="range" id="goalTarget" min="1" max="7" value="4">
+      </div>
+      <button class="btn" id="addGoal">Agregar meta</button>
+    </div>
+    <div class="card">
+      <h2>📌 Mis metas <small id="weekLabel"></small></h2>
+      <div id="goalList"></div>
+      <p class="muted" id="goalEmpty" style="display:none;padding:8px 0">Aún no tienes metas. Crea la primera arriba: se calculan solas con tus check-ins y hábitos.</p>
+    </div>
+  </section>
+
   <!-- ============ PROGRESO ============ -->
   <section class="view" id="view-progreso">
     <div class="pill-row">
@@ -321,10 +370,46 @@
       <h2>😴 Sueño</h2>
       <div class="chart-wrap"><svg class="chart" id="sleepChart" preserveAspectRatio="none"></svg></div>
     </div>
+    <div class="card">
+      <h2>💡 Insights</h2>
+      <div id="insightList"></div>
+    </div>
   </section>
 
   <!-- ============ DIARIO ============ -->
   <section class="view" id="view-diario">
+    <div class="card">
+      <h2>🪞 Revisión semanal <small id="reviewWeekLabel"></small></h2>
+      <div id="reviewDone" style="display:none">
+        <div id="reviewSummary"></div>
+        <button class="btn secondary" id="editReview" style="margin-top:12px">Editar revisión</button>
+      </div>
+      <div id="reviewForm">
+        <p class="muted" style="margin-bottom:12px">Un momento de reflexión sobre tu semana. Ideal para el domingo, pero cualquier día sirve.</p>
+        <div class="field">
+          <label>🏆 ¿Cuál fue tu mayor logro esta semana?</label>
+          <textarea id="rLogro"></textarea>
+        </div>
+        <div class="field">
+          <label>🌊 ¿Qué te desafió y qué aprendiste?</label>
+          <textarea id="rDesafio"></textarea>
+        </div>
+        <div class="field">
+          <label>🙏 ¿Qué agradeces de esta semana?</label>
+          <textarea id="rGratitud"></textarea>
+        </div>
+        <div class="field">
+          <label>🌱 ¿Qué harás diferente la próxima semana?</label>
+          <textarea id="rMejora"></textarea>
+        </div>
+        <div class="field">
+          <label>⭐ Calificación de la semana <b id="vRating">★★★☆☆</b></label>
+          <input type="range" min="1" max="5" value="3" id="rRating">
+        </div>
+        <button class="btn" id="saveReview">Guardar revisión</button>
+      </div>
+      <div id="pastReviews"></div>
+    </div>
     <div class="card">
       <h2>📖 Mi historial</h2>
       <div id="historyList"></div>
@@ -336,6 +421,7 @@
 <nav class="tabs">
   <button class="active" data-view="hoy"><span class="ico">🌿</span>Hoy</button>
   <button data-view="habitos"><span class="ico">✅</span>Hábitos</button>
+  <button data-view="metas"><span class="ico">🎯</span>Metas</button>
   <button data-view="progreso"><span class="ico">📈</span>Progreso</button>
   <button data-view="diario"><span class="ico">📖</span>Diario</button>
 </nav>
@@ -382,12 +468,14 @@ const FRASES = [
 ];
 
 let data = load();
+if (!data.goals) data.goals = [];
+if (!data.reviews) data.reviews = {};
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) return JSON.parse(raw);
   } catch (e) { /* datos corruptos: se reinicia */ }
-  return { days: {}, habits: [], theme: null };
+  return { days: {}, habits: [], goals: [], reviews: {}, theme: null };
 }
 function save() { localStorage.setItem(KEY, JSON.stringify(data)); }
 
@@ -422,8 +510,9 @@ document.querySelectorAll("nav.tabs button").forEach(btn => {
     btn.classList.add("active");
     document.getElementById("view-" + btn.dataset.view).classList.add("active");
     if (btn.dataset.view === "progreso") renderProgress();
-    if (btn.dataset.view === "diario") renderHistory();
+    if (btn.dataset.view === "diario") { renderReview(); renderHistory(); }
     if (btn.dataset.view === "habitos") renderHabitManage();
+    if (btn.dataset.view === "metas") renderGoals();
   };
 });
 
@@ -677,6 +766,7 @@ function renderProgress() {
     { get: d => d.energia, max: 5, color: "var(--fisica)" },
   ]);
   drawLines("sleepChart", [{ get: d => d.sueno, max: 12, color: "var(--mental)" }], 8 / 12);
+  renderInsights();
 }
 
 function drawLines(svgId, series, guideline) {
@@ -705,6 +795,233 @@ function drawLines(svgId, series, guideline) {
   if (!svg.innerHTML.includes("circle")) {
     svg.innerHTML += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--muted)" font-size="14">Sin datos en este período</text>`;
   }
+}
+
+/* ---------- Semana ---------- */
+function mondayKey() {
+  const d = new Date();
+  d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+  return d.toISOString().slice(0, 10);
+}
+function daysThisWeek() {
+  const m = new Date(mondayKey() + "T12:00:00");
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(m);
+    d.setDate(m.getDate() + i);
+    return d.toISOString().slice(0, 10);
+  });
+}
+function weekRangeLabel(monKey) {
+  const s = new Date(monKey + "T12:00:00");
+  const e = new Date(s);
+  e.setDate(e.getDate() + 6);
+  const f = d => d.toLocaleDateString("es", { day: "numeric", month: "short" });
+  return `del ${f(s)} al ${f(e)}`;
+}
+
+/* ---------- Metas semanales ---------- */
+function weekSum(field) {
+  return daysThisWeek().reduce((a, k) => {
+    const d = data.days[k];
+    return a + (d && d.savedAt ? (d[field] || 0) : 0);
+  }, 0);
+}
+function weekCount(pred) {
+  return daysThisWeek().filter(k => {
+    const d = data.days[k];
+    return d && pred(d);
+  }).length;
+}
+const GOAL_TYPES = {
+  habit:      { label: "Completar hábito", unit: "días", max: 7, def: 4, step: 1,
+                calc: g => weekCount(d => d.habits && d.habits.includes(g.habitId)) },
+  ejercicio:  { label: "Ejercicio", unit: "min", max: 600, def: 150, step: 10, calc: () => weekSum("ejercicio") },
+  meditacion: { label: "Meditación", unit: "min", max: 300, def: 60, step: 5, calc: () => weekSum("meditacion") },
+  checkins:   { label: "Días con check-in", unit: "días", max: 7, def: 5, step: 1, calc: () => weekCount(d => !!d.savedAt) },
+  sueno:      { label: "Días con 7+ h de sueño", unit: "días", max: 7, def: 5, step: 1,
+                calc: () => weekCount(d => d.savedAt && d.sueno >= 7) },
+};
+const goalTypeSel = document.getElementById("goalType");
+const goalTargetEl = document.getElementById("goalTarget");
+function syncGoalForm() {
+  const t = GOAL_TYPES[goalTypeSel.value];
+  goalTargetEl.min = t.step;
+  goalTargetEl.max = t.max;
+  goalTargetEl.step = t.step;
+  goalTargetEl.value = t.def;
+  goalTargetEl.dispatchEvent(new Event("input"));
+  const isHabit = goalTypeSel.value === "habit";
+  document.getElementById("goalHabitField").style.display = isHabit ? "" : "none";
+  if (isHabit) {
+    const sel = document.getElementById("goalHabit");
+    sel.innerHTML = data.habits.map(h => `<option value="${h.id}">${DIMS[h.dim].emoji} ${esc(h.name)}</option>`).join("");
+    document.getElementById("goalHabitHint").style.display = data.habits.length ? "none" : "block";
+    sel.style.display = data.habits.length ? "" : "none";
+  }
+}
+goalTargetEl.oninput = () => {
+  const t = GOAL_TYPES[goalTypeSel.value];
+  document.getElementById("vGoalTarget").textContent = goalTargetEl.value + " " + t.unit;
+};
+goalTypeSel.onchange = syncGoalForm;
+
+document.getElementById("addGoal").onclick = () => {
+  const type = goalTypeSel.value;
+  const g = { id: Date.now().toString(36), type, target: +goalTargetEl.value };
+  if (type === "habit") {
+    if (!data.habits.length) { toast("Primero crea un hábito"); return; }
+    g.habitId = document.getElementById("goalHabit").value;
+  }
+  data.goals.push(g);
+  save(); renderGoals(); toast("Meta creada ✓");
+};
+
+function renderGoals() {
+  syncGoalForm();
+  document.getElementById("weekLabel").textContent = "semana " + weekRangeLabel(mondayKey());
+  const list = document.getElementById("goalList");
+  list.innerHTML = "";
+  document.getElementById("goalEmpty").style.display = data.goals.length ? "none" : "block";
+  data.goals.forEach(g => {
+    const t = GOAL_TYPES[g.type];
+    if (!t) return;
+    let name = t.label;
+    if (g.type === "habit") {
+      const h = data.habits.find(x => x.id === g.habitId);
+      name = h ? `Hábito: ${esc(h.name)}` : "Hábito eliminado";
+    }
+    const cur = (g.type === "habit" && !data.habits.find(x => x.id === g.habitId)) ? 0 : t.calc(g);
+    const pct = Math.min(100, Math.round(cur / g.target * 100));
+    const met = cur >= g.target;
+    const div = document.createElement("div");
+    div.className = "goal" + (met ? " met" : "");
+    div.innerHTML = `
+      <div class="g-head">
+        <span class="g-name">${met ? "🎉 " : ""}${name}</span>
+        <span class="g-count">${cur}/${g.target} ${t.unit}</span>
+        <button class="del" title="Eliminar">🗑️</button>
+      </div>
+      <div class="track"><div class="fill" style="width:${pct}%"></div></div>`;
+    div.querySelector(".del").onclick = () => {
+      data.goals = data.goals.filter(x => x.id !== g.id);
+      save(); renderGoals();
+    };
+    list.appendChild(div);
+  });
+}
+
+/* ---------- Revisión semanal ---------- */
+const stars = n => "★".repeat(n) + "☆".repeat(5 - n);
+document.getElementById("rRating").oninput = e => {
+  document.getElementById("vRating").textContent = stars(+e.target.value);
+};
+document.getElementById("saveReview").onclick = () => {
+  data.reviews[mondayKey()] = {
+    logro: document.getElementById("rLogro").value.trim(),
+    desafio: document.getElementById("rDesafio").value.trim(),
+    gratitud: document.getElementById("rGratitud").value.trim(),
+    mejora: document.getElementById("rMejora").value.trim(),
+    rating: +document.getElementById("rRating").value,
+    savedAt: new Date().toISOString(),
+  };
+  save(); renderReview(); toast("Revisión guardada ✓");
+};
+document.getElementById("editReview").onclick = () => {
+  const r = data.reviews[mondayKey()];
+  if (r) {
+    document.getElementById("rLogro").value = r.logro || "";
+    document.getElementById("rDesafio").value = r.desafio || "";
+    document.getElementById("rGratitud").value = r.gratitud || "";
+    document.getElementById("rMejora").value = r.mejora || "";
+    document.getElementById("rRating").value = r.rating || 3;
+    document.getElementById("rRating").dispatchEvent(new Event("input"));
+  }
+  document.getElementById("reviewDone").style.display = "none";
+  document.getElementById("reviewForm").style.display = "";
+};
+function reviewHTML(r) {
+  const parts = [];
+  if (r.rating) parts.push(`<div style="color:var(--social);font-size:1.05rem">${stars(r.rating)}</div>`);
+  const qs = [["🏆 Logro", r.logro], ["🌊 Desafío y aprendizaje", r.desafio], ["🙏 Gratitud", r.gratitud], ["🌱 Para la próxima semana", r.mejora]];
+  qs.forEach(([q, a]) => { if (a) parts.push(`<div class="review-q">${q}</div><div>${esc(a).replace(/\n/g, "<br>")}</div>`); });
+  return parts.join("");
+}
+function renderReview() {
+  document.getElementById("reviewWeekLabel").textContent = weekRangeLabel(mondayKey());
+  const current = data.reviews[mondayKey()];
+  document.getElementById("reviewDone").style.display = current ? "" : "none";
+  document.getElementById("reviewForm").style.display = current ? "none" : "";
+  if (current) document.getElementById("reviewSummary").innerHTML = reviewHTML(current);
+  const past = Object.keys(data.reviews).filter(k => k !== mondayKey()).sort().reverse().slice(0, 12);
+  const box = document.getElementById("pastReviews");
+  box.innerHTML = past.length ? `<h2 style="font-size:.95rem;margin:18px 0 6px">Revisiones anteriores</h2>` +
+    past.map(k => `<div class="review-item"><b>Semana ${weekRangeLabel(k)}</b>${reviewHTML(data.reviews[k])}</div>`).join("") : "";
+}
+
+/* ---------- Insights ---------- */
+function renderInsights() {
+  const el = document.getElementById("insightList");
+  const savedKeys = Object.keys(data.days).filter(k => data.days[k].savedAt).sort();
+  const days = savedKeys.map(k => ({ k, ...data.days[k] }));
+  const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const out = [];
+
+  let best = 0, run = 0, prev = null;
+  for (const k of savedKeys) {
+    run = (prev && new Date(k) - new Date(prev) === 86400000) ? run + 1 : 1;
+    best = Math.max(best, run);
+    prev = k;
+  }
+  if (best >= 2) out.push(`🏆 Tu mejor racha de check-ins ha sido de <b>${best} días seguidos</b>.`);
+
+  function compareGroups(pred, metric, msgUp, msgFlat) {
+    const A = days.filter(d => pred(d) && d[metric]).map(d => d[metric]);
+    const B = days.filter(d => !pred(d) && d[metric]).map(d => d[metric]);
+    if (A.length < 3 || B.length < 3) return;
+    const dA = avg(A), dB = avg(B);
+    if (dA - dB >= 0.3) out.push(msgUp(dA.toFixed(1), dB.toFixed(1)));
+    else if (Math.abs(dA - dB) < 0.3 && msgFlat) out.push(msgFlat);
+  }
+  compareGroups(d => d.meditacion > 0, "mood",
+    (a, b) => `🧘 Los días que meditas tu ánimo promedia <b>${a}</b>, frente a ${b} cuando no. ¡Sigue así!`);
+  compareGroups(d => d.ejercicio >= 20, "mood",
+    (a, b) => `🏃 Con 20+ min de ejercicio tu ánimo sube a <b>${a}</b> (vs ${b} sin ejercicio).`);
+  compareGroups(d => d.ejercicio >= 20, "sueno",
+    (a, b) => `😴 Los días con ejercicio duermes <b>${a} h</b> en promedio, frente a ${b} h sin él.`);
+
+  const byDow = {};
+  days.filter(d => d.mood).forEach(d => {
+    const dow = new Date(d.k + "T12:00:00").getDay();
+    (byDow[dow] = byDow[dow] || []).push(d.mood);
+  });
+  const dowEntries = Object.entries(byDow).filter(([, v]) => v.length >= 2);
+  if (dowEntries.length >= 3) {
+    const names = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+    const bestDow = dowEntries.sort((a, b) => avg(b[1]) - avg(a[1]))[0];
+    out.push(`📅 Tu mejor día suele ser el <b>${names[+bestDow[0]]}</b> (ánimo promedio ${avg(bestDow[1]).toFixed(1)}).`);
+  }
+
+  const eqAvg = (from, to) => {
+    const vals = [];
+    for (let i = from; i < to; i++) {
+      const sc = dayDimScores(todayKey(i));
+      if (!sc) continue;
+      const v = Object.values(sc).filter(x => x != null);
+      if (v.length) vals.push(avg(v));
+    }
+    return vals.length >= 3 ? avg(vals) : null;
+  };
+  const now7 = eqAvg(0, 7), prev7 = eqAvg(7, 14);
+  if (now7 != null && prev7 != null) {
+    const diff = Math.round((now7 - prev7) * 100);
+    if (diff >= 5) out.push(`📈 Tu equilibrio subió <b>${diff} puntos</b> respecto a la semana pasada.`);
+    else if (diff <= -5) out.push(`🌧️ Tu equilibrio bajó ${Math.abs(diff)} puntos respecto a la semana pasada. Sé amable contigo: cada día es un nuevo comienzo.`);
+    else out.push(`⚖️ Tu equilibrio se mantiene estable respecto a la semana pasada.`);
+  }
+
+  el.innerHTML = out.length
+    ? out.map(t => `<div class="insight">${t}</div>`).join("")
+    : `<p class="muted">Registra más días para desbloquear insights personalizados ✨ (los patrones aparecen con al menos una semana de datos).</p>`;
 }
 
 /* ---------- Historial ---------- */
@@ -771,6 +1088,12 @@ document.getElementById("importFile").onchange = e => {
 /* ---------- Init ---------- */
 renderHabits();
 renderStats();
+document.getElementById("rRating").dispatchEvent(new Event("input"));
+
+/* ---------- PWA (solo cuando se sirve por http/https, ej. GitHub Pages) ---------- */
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
 </script>
 </body>
 </html>
